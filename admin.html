@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ניהול תורים · Nails</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#4a1d3f" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Frank+Ruhl+Libre:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="admin-body">
+  <main>
+    <!-- ============ login ============ -->
+    <section class="card login" id="loginView" hidden>
+      <div class="brand"><img src="favicon.svg" class="brand-mark" alt="" /><span><b class="brand-name">Nails</b><small>ניהול תורים</small></span></div>
+      <h2>כניסת בעלת העסק</h2>
+      <form id="loginForm">
+        <p class="demo-hint" id="demoHint" hidden>🧪 מצב הדגמה: אפשר להיכנס עם כל אימייל והסיסמה <b>1234</b></p>
+        <label>אימייל<input name="email" type="email" autocomplete="username" required dir="ltr" /></label>
+        <label>סיסמה<input name="password" type="password" autocomplete="current-password" required dir="ltr" /></label>
+        <p class="form-error" id="loginError" hidden></p>
+        <button class="btn btn-primary btn-lg" type="submit">כניסה</button>
+        <a href="index.html" class="link" style="text-align:center">← חזרה לאתר</a>
+      </form>
+    </section>
+
+    <!-- ============ dashboard ============ -->
+    <section id="appView" hidden>
+      <header class="admin-top" style="padding-top:1.2rem">
+        <div class="brand"><img src="favicon.svg" class="brand-mark" alt="" /><span><b class="brand-name" id="bizName">Nails</b><small>ניהול תורים</small><span class="live-dot">מחובר · מתעדכן בזמן אמת</span></span></div>
+        <div class="actions">
+          <button class="btn btn-primary btn-sm" id="addBookingBtn">+ תור ידני</button>
+          <a class="btn btn-ghost btn-sm" href="index.html" target="_blank" rel="noopener">לאתר ↗</a>
+          <button class="btn btn-ghost btn-sm" id="logout">יציאה</button>
+        </div>
+      </header>
+
+      <div class="stats">
+        <div class="stat"><small>תורים היום</small><b id="statToday">0</b></div>
+        <div class="stat"><small>תורים השבוע</small><b id="statWeek">0</b></div>
+        <div class="stat"><small>הכנסה צפויה השבוע</small><b id="statRevenue">₪0</b></div>
+      </div>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab on" data-tab="calendar" role="tab">📅 יומן</button>
+        <button class="tab" data-tab="services" role="tab">💅 טיפולים ומחירים</button>
+        <button class="tab" data-tab="hours" role="tab">🕘 שעות פעילות</button>
+        <button class="tab" data-tab="blocks" role="tab">📅 חסימות ושעות נוספות</button>
+        <button class="tab" data-tab="settings" role="tab">⚙️ פרטי העסק</button>
+      </nav>
+
+      <section class="pending-box" id="pendingBox" hidden>
+        <h3>⏳ ממתינים לאישור <span class="count" id="pendingCount"></span></h3>
+        <ul class="pending-list" id="pendingList"></ul>
+      </section>
+
+      <div class="tab-panel" data-panel="calendar">
+        <div class="week-nav">
+          <h3 id="weekTitle"></h3>
+          <div class="group">
+            <button class="btn btn-ghost btn-sm" id="prevWeek" aria-label="שבוע קודם">→</button>
+            <button class="btn btn-ghost btn-sm" id="thisWeek">היום</button>
+            <button class="btn btn-ghost btn-sm" id="nextWeek" aria-label="שבוע הבא">←</button>
+          </div>
+        </div>
+        <div class="cal" id="cal"></div>
+        <div class="agenda" id="agenda"></div>
+      </div>
+
+      <div class="tab-panel card" data-panel="services" hidden>
+        <p class="hint">⏱ <b>משך בדקות</b> קובע כמה זמן נחסם ביומן לכל טיפול. הלקוחות לא רואות אותו, רק את השם, התיאור והמחיר.</p>
+        <table class="admin-table">
+          <thead><tr><th>שם הטיפול</th><th>תיאור (מוצג ללקוחות)</th><th>משך בדקות</th><th>מחיר ₪</th><th>פעיל</th><th></th></tr></thead>
+          <tbody id="servicesBody"></tbody>
+        </table>
+        <button class="btn btn-ghost" id="addService">+ טיפול חדש</button>
+        <h3 style="margin-top:2rem">תוספות</h3>
+        <p class="hint">תוספות שהלקוחה יכולה לסמן בזמן הקביעה, למשל פרנץ׳ או השלמת ציפורן. הן מופיעות בפרטי התור ובמחירון.</p>
+        <table class="admin-table">
+          <thead><tr><th>שם התוספת</th><th>מחיר ₪</th><th>פעיל</th><th></th></tr></thead>
+          <tbody id="addonsBody"></tbody>
+        </table>
+        <button class="btn btn-ghost" id="addAddon">+ תוספת חדשה</button>
+      </div>
+
+      <div class="tab-panel card" data-panel="hours" hidden>
+        <p class="hint">אפשר כמה טווחים ביום, למשל בוקר וערב עם הפסקה באמצע. לקוחות יראו רק שעות שבתוך הטווחים.</p>
+        <div class="hours-edit" id="hoursEdit"></div>
+        <div style="margin-top:1rem"><button class="btn btn-primary" id="saveHours">שמירת שעות</button></div>
+      </div>
+
+      <div class="tab-panel card" data-panel="blocks" hidden>
+        <form class="inline-form" id="blockForm">
+          <label>תאריך<input type="date" name="date" required /></label>
+          <label>משעה<input type="time" name="from" value="00:00" /></label>
+          <label>עד שעה<input type="time" name="to" value="23:59" /></label>
+          <label class="grow">סיבה (רק את רואה)<input name="note" placeholder="חופש, רופא, השתלמות…" /></label>
+          <button class="btn btn-primary" type="submit">חסימה</button>
+        </form>
+        <ul class="list-plain" id="blockList"></ul>
+
+        <h3 style="margin-top:2rem">✨ פתיחה חד-פעמית</h3>
+        <p class="hint">עובדת השבוע ערב ביום אחר? מוסיפים כאן, ולקוחות יוכלו לקבוע רק באותו תאריך. השעות הקבועות לא משתנות.</p>
+        <form class="inline-form" id="openingForm">
+          <label>תאריך<input type="date" name="date" required /></label>
+          <label>משעה<input type="time" name="from" value="19:15" required /></label>
+          <label>עד שעה<input type="time" name="to" value="22:30" required /></label>
+          <label class="grow">הערה (רק את רואה)<input name="note" placeholder="ערב במקום רביעי…" /></label>
+          <button class="btn btn-primary" type="submit">פתיחה</button>
+        </form>
+        <ul class="list-plain" id="openingList"></ul>
+      </div>
+
+      <div class="tab-panel card" data-panel="settings" hidden>
+        <form class="form settings-form" id="settingsForm">
+          <label>שם העסק<input name="name" required /></label>
+          <label>שורת תיאור<input name="tagline" /></label>
+          <label>טלפון לוואטסאפ<input name="phone" type="tel" dir="ltr" required /></label>
+          <label>אינסטגרם<input name="instagram" dir="ltr" placeholder="@my.nails" /></label>
+          <label class="wide">כתובת<input name="address" /></label>
+          <label>מרווח בין שעות לבחירה<select name="step"><option value="15">כל 15 דקות</option><option value="30">כל חצי שעה</option><option value="60">כל שעה</option></select></label>
+          <label>תור מוקדם ביותר<select name="minNotice"><option value="0">מיד</option><option value="60">שעה מראש</option><option value="180">3 שעות מראש</option><option value="720">12 שעות מראש</option><option value="1440">יום מראש</option></select></label>
+          <label>כמה זמן קדימה אפשר לקבוע<select name="maxDays"><option value="14">שבועיים</option><option value="30">חודש</option><option value="60">חודשיים</option></select></label>
+          <label class="wide check-row"><input type="checkbox" name="requireApproval" /> <span><b>אישור ידני לכל תור</b><small>תור חדש נשמר ללקוחה (אף אחת אחרת לא יכולה לקחת אותו) אבל מחכה לאישור שלך. בלי הסימון, תורים מאושרים מיד.</small></span></label>
+          <label>ביטול עצמי עד<select name="cancelHours"><option value="0">עד הרגע האחרון</option><option value="12">12 שעות לפני</option><option value="24">24 שעות לפני</option><option value="48">48 שעות לפני</option></select></label>
+          <div class="wide"><button class="btn btn-primary" type="submit">שמירה</button></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="dialog" id="bookingDialog"><div id="bookingDetail"></div></dialog>
+
+  <dialog class="dialog" id="manualDialog">
+    <h3 id="manualTitle">תור ידני (למשל מטלפון)</h3>
+    <form id="manualForm" class="form">
+      <input type="hidden" name="id" />
+      <label class="wide">טיפול<select name="service" required></select></label>
+      <label>תאריך<input type="date" name="date" required /></label>
+      <label>שעה<input type="time" name="time" required step="300" /></label>
+      <label>שם הלקוחה<input name="name" required /></label>
+      <label>טלפון<input name="phone" type="tel" dir="ltr" required /></label>
+      <label class="wide">הערה <small>(תוספות, צבע…)</small><input name="note" maxlength="300" /></label>
+      <p class="form-error" id="manualError" hidden></p>
+      <div class="form-actions wide">
+        <button type="button" class="btn btn-ghost" data-close>ביטול</button>
+        <button type="submit" class="btn btn-primary">שמירת התור</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog" id="confirmDialog">
+    <form method="dialog">
+      <p id="confirmText"></p>
+      <menu><button value="no" class="btn btn-ghost">לא</button><button value="yes" class="btn btn-danger">כן</button></menu>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="admin.js"></script>
+</body>
+</html>

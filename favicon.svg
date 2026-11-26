@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6b2c5a"/><stop offset="1" stop-color="#3d1734"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8c896"/><stop offset=".5" stop-color="#c9a26b"/><stop offset="1" stop-color="#a87d4c"/></linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="31" fill="url(#bg)"/>
+  <circle cx="32" cy="32" r="26.5" fill="none" stroke="url(#gold)" stroke-width="1.1"/>
+  <!-- serif N: thin stems, thick diagonal -->
+  <g fill="#fbeeea">
+    <path d="M20.6 19.5h2.4v25h-2.4z"/>
+    <path d="M41 19.5h2.4v25.6H41z"/>
+    <path d="M20.6 19.5h5.3l17.5 25.6h-5.4z"/>
+    <path d="M16.8 18.6h10.4v1.8H16.8z"/>
+    <path d="M37.2 18.6h10v1.8h-10z"/>
+    <path d="M16.8 43.6h10.4v1.8H16.8z"/>
+  </g>
+  <!-- a little sparkle -->
+  <path d="M48.5 11.5c.5 2.6 1.4 3.5 4 4-2.6.5-3.5 1.4-4 4-.5-2.6-1.4-3.5-4-4 2.6-.5 3.5-1.4 4-4z" fill="url(#gold)"/>
+</svg>

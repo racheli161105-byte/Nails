@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nails · ציפורניים וגבות · קביעת תור</title>
+  <meta name="description" content="קובעים תור לציפורניים ולגבות בשלוש לחיצות: בוחרים טיפול, רואים רק שעות פנויות, ומקבלים אישור." />
+  <meta name="theme-color" content="#4a1d3f" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Frank+Ruhl+Libre:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="site">
+
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="לדף הבית">
+      <img class="brand-mark" src="favicon.svg" alt="" />
+      <span><b class="brand-name" data-bind="name">Nails</b><small data-bind="tagline">ציפורניים וגבות</small></span>
+    </a>
+    <nav class="topnav">
+      <a href="#services-info">מחירון</a>
+      <a href="#info">שעות ומיקום</a>
+      <a href="#book" class="btn btn-primary btn-sm">קביעת תור</a>
+    </nav>
+  </header>
+
+  <div class="demo-banner" id="demoBanner" hidden>
+    🧪 מצב הדגמה: התורים נשמרים רק בדפדפן הזה. <a href="admin.html?demo" target="_blank" rel="noopener">פתחו את מסך הניהול בלשונית נוספת</a> וקבעו כאן תור, כדי לראות אותו מופיע שם בזמן אמת.
+  </div>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-text">
+        <p class="eyebrow">💅 ציפורניים · ✨ גבות · קביעת תור אונליין</p>
+        <h1><span data-bind="name">Nails</span><em>יופי שמתחיל בפרטים הקטנים</em></h1>
+        <p class="lead">בוחרים טיפול, רואים רק את השעות שבאמת פנויות, וקובעים. בלי הודעות הלוך ושוב, ותוך פחות מדקה.</p>
+        <div class="hero-cta">
+          <a href="#book" class="btn btn-primary btn-lg">לקביעת תור ←</a>
+          <a class="btn btn-ghost btn-lg" id="heroWa" href="#" target="_blank" rel="noopener">💬 שאלה בוואטסאפ</a>
+        </div>
+        <ul class="hero-points">
+          <li>✨ רק שעות פנויות</li><li>🔒 תור שנקבע הוא שלך</li><li>📅 ישר ליומן</li>
+        </ul>
+      </div>
+      <div class="hero-art">
+        <span class="arch-outline" aria-hidden="true"></span>
+        <figure class="arch arch-main" data-photo="0"><span class="arch-ph" aria-hidden="true">N</span></figure>
+        <figure class="arch arch-small" data-photo="1"><span class="arch-ph" aria-hidden="true">✦</span></figure>
+        <button type="button" class="next-slot" id="nextSlot" hidden>
+          <small>✨ התור הפנוי הבא</small><b id="nextSlotWhen"></b><span id="nextSlotWhat"></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ================= booking wizard ================= -->
+    <section class="card book" id="book" aria-labelledby="bookTitle">
+      <header class="book-head">
+        <h2 id="bookTitle">קביעת תור</h2>
+        <ol class="steps" id="steps">
+          <li data-step="1" class="on"><b>1</b> טיפול</li>
+          <li data-step="2"><b>2</b> יום ושעה</li>
+          <li data-step="3"><b>3</b> פרטים</li>
+        </ol>
+      </header>
+
+      <div class="step-panel" data-panel="1">
+        <p class="hint">איזה טיפול נעשה הפעם?</p>
+        <div class="services" id="services"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+      </div>
+
+      <div class="step-panel" data-panel="2" hidden>
+        <div class="chosen" id="chosenService"></div>
+        <p class="hint">בחרי יום:</p>
+        <div class="days" id="days" role="listbox" aria-label="ימים"></div>
+        <div class="slots-wrap">
+          <p class="hint" id="slotsTitle">שעות פנויות:</p>
+          <div id="slots" aria-live="polite"></div>
+          <p class="live-note">🟢 השעות מתעדכנות כל הזמן: תור שמישהי תפסה נעלם מכאן.</p>
+        </div>
+      </div>
+
+      <div class="step-panel" data-panel="3" hidden>
+        <div class="summary" id="summary"></div>
+        <form id="bookForm" class="form" novalidate>
+          <label>שם מלא<input name="name" autocomplete="name" required maxlength="60" placeholder="איך קוראים לך?" /></label>
+          <label>טלפון<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="050-1234567" dir="ltr" /></label>
+          <fieldset class="wide addons" id="addonsBox" hidden>
+            <legend>תוספות <small>(לא חובה)</small></legend>
+            <div class="addon-list" id="addonList"></div>
+          </fieldset>
+          <label class="wide">הערה <small>(לא חובה)</small><textarea name="note" rows="2" maxlength="300" placeholder="למשל: צבע שאת רוצה, אורך, אלרגיה…"></textarea></label>
+          <p class="form-error" id="formError" role="alert" hidden></p>
+          <div class="form-actions wide">
+            <button type="button" class="btn btn-ghost" data-back="2">→ חזרה</button>
+            <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">קביעת התור ✓</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="step-panel done" data-panel="done" hidden>
+        <div class="done-check" id="doneIcon" aria-hidden="true">✓</div>
+        <h3 id="doneTitle">התור נקבע!</h3>
+        <p class="done-when" id="doneWhen"></p>
+        <p class="hint" id="doneHint">התור נשמר ואף אחת אחרת לא יכולה לקבוע אותו. רק עוד צעד קטן:</p>
+        <div class="done-actions">
+          <a class="btn btn-wa btn-lg" id="doneWa" target="_blank" rel="noopener">💬 <span id="doneWaText">שליחת אישור בוואטסאפ</span></a>
+          <a class="btn btn-ghost" id="doneGcal" target="_blank" rel="noopener">📅 הוספה ליומן גוגל</a>
+          <button class="btn btn-ghost" id="doneIcs" type="button">🗓️ הוספה ליומן הטלפון</button>
+        </div>
+        <button class="link" id="again" type="button">קביעת תור נוסף</button>
+      </div>
+    </section>
+
+    <section class="card mine" id="mine" hidden>
+      <h2>התורים שלי</h2>
+      <ul class="mine-list" id="mineList"></ul>
+    </section>
+
+    <section class="card gallery" id="gallery" hidden>
+      <div class="gallery-head">
+        <h2>מהעבודות שלי</h2>
+        <div class="chips" id="galleryTabs" role="tablist">
+          <button type="button" data-cat="all" class="on">הכל</button>
+          <button type="button" data-cat="nails">💅 ציפורניים</button>
+          <button type="button" data-cat="brows">✨ גבות</button>
+        </div>
+      </div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+      <div class="gallery-more"><button type="button" class="btn btn-ghost" id="galleryMore" hidden>עוד תמונות ↓</button></div>
+    </section>
+
+    <section class="grid-2">
+      <article class="card" id="services-info">
+        <h2>מחירון</h2>
+        <ul class="price-list" id="priceList"></ul>
+        <h3 class="addons-title" id="addonsTitle" hidden>תוספות</h3>
+        <ul class="price-list" id="addonPriceList"></ul>
+      </article>
+      <article class="card" id="info">
+        <h2>שעות פעילות</h2>
+        <table class="hours-table" id="hoursTable"></table>
+        <p class="extra-hours" id="extraHours" hidden></p>
+        <div class="contact">
+          <a id="mapLink" target="_blank" rel="noopener" class="contact-row">📍 <span data-bind="address"></span></a>
+          <a id="waLink" target="_blank" rel="noopener" class="contact-row">💬 וואטסאפ: <span dir="ltr" data-bind="phone"></span></a>
+          <a id="igLink" target="_blank" rel="noopener" class="contact-row" hidden>📸 אינסטגרם</a>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>נבנה על ידי <b>רחלי ארזון</b> · HTML, CSS, JavaScript ו-PostgreSQL (Supabase)</p>
+    <a href="admin.html" class="foot-admin">🔑 כניסת בעלת העסק</a>
+  </footer>
+
+  <dialog class="dialog" id="confirmDialog">
+    <form method="dialog">
+      <p id="confirmText"></p>
+      <menu><button value="no" class="btn btn-ghost">לא</button><button value="yes" class="btn btn-danger">כן, לבטל</button></menu>
+    </form>
+  </dialog>
+  <dialog class="lightbox" id="lightbox"><form method="dialog"><button class="lightbox-close" aria-label="סגירה">✕</button></form><button type="button" class="lb-nav lb-prev" data-nav="-1" aria-label="הקודמת">›</button><img id="lightboxImg" alt="" /><button type="button" class="lb-nav lb-next" data-nav="1" aria-label="הבאה">‹</button></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

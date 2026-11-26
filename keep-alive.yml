@@ -1,0 +1,21 @@
+# Keeps the free Supabase project awake: reads the price list every 3 days
+# (Supabase pauses free projects after a week with no database activity).
+# On GitHub this file must live at .github/workflows/keep-alive.yml
+name: Keep Supabase awake
+
+on:
+  schedule:
+    - cron: "17 6 */3 * *"   # every 3 days, 06:17 UTC
+  workflow_dispatch:          # lets you run it by hand from the Actions tab
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read the price list (counts as database activity)
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" \
+            "https://wbdplutwootctlewrmjk.supabase.co/rest/v1/services?select=id&limit=1" \
+            -H "apikey: sb_publishable_w5o30KyQNA6GmffJqVRgsg_s3f8Zn81")
+          echo "Supabase answered: $code"
+          test "$code" = "200"
