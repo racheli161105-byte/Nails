@@ -4,7 +4,7 @@
  * the cached copy is only a fallback when there is no connection.
  * Bookings themselves always go straight to Supabase and are never cached.
  */
-const VERSION = "hodaya-v2";
+const VERSION = "hodaya-v3";
 const SHELL = [
   "./", "index.html", "admin.html", "styles.css", "app.js", "admin.js", "api.js", "logic.js", "config.js", "photos.js",
   "favicon.svg", "icon-admin.svg", "font-logo.woff2", "font-montserrat.woff2", "manifest.webmanifest", "admin.webmanifest"
