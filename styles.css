@@ -1,4 +1,7 @@
 /* Nails · plum, blush & cream */
+@font-face { font-family: "Hodaya Logo"; src: url("font-logo.woff2") format("woff2"); font-weight: 900; font-display: swap; }  /* Frank Ruhl Libre Black, latin */
+@font-face { font-family: "Montserrat"; src: url("font-montserrat.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+
 :root {
   --plum: #4a1d3f;
   --plum-2: #6b2c5a;
@@ -71,7 +74,18 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .brand { display: flex; align-items: center; gap: .6rem; text-decoration: none; color: var(--plum); }
 .brand-mark { width: 46px; height: 46px; }
 .brand span { display: flex; flex-direction: column; line-height: 1.05; }
-.brand-name { font-family: var(--serif); font-size: 1.55rem; font-weight: 900; }
+.brand-name { font-family: "Hodaya Logo", var(--serif); font-size: 1.9rem; font-weight: 900; text-transform: none; letter-spacing: 0; line-height: 1; direction: ltr; }
+.wordmark small { display: block; font-family: "Montserrat", var(--sans); font-weight: 500; text-transform: uppercase; letter-spacing: .38em; font-size: .68rem; color: var(--gold); margin-top: .3rem; }
+.wordmark small.he { font-family: var(--sans); text-transform: none; letter-spacing: .12em; font-size: .82rem; font-weight: 600; direction: rtl; }
+.hero-phone { display: inline-block; margin-inline-start: .22em; font-family: "Montserrat", var(--sans); font-weight: 500; letter-spacing: .22em; color: var(--muted); text-decoration: none; font-size: .95rem; margin-top: .6rem; }
+.hero-phone:hover { color: var(--plum); }
+.lockup { display: inline-flex; flex-direction: column; align-items: center; }
+.hero-wordmark { direction: ltr; text-align: center; }
+.hero-wordmark > span:first-child { display: block; font-family: "Hodaya Logo", var(--serif); font-weight: 900; text-transform: none; letter-spacing: 0; font-size: clamp(3.6rem, 10vw, 6.4rem); line-height: 1; }
+.hero-sub { display: flex; justify-content: center; align-items: center; gap: .8rem; font-family: "Montserrat", var(--sans); font-weight: 500; text-transform: uppercase; letter-spacing: .6em; font-size: clamp(.85rem, 1.6vw, 1.05rem); color: var(--gold); margin-top: .7rem; }
+.hero-sub::before, .hero-sub::after { content: ""; height: 1px; width: 2.2rem; background: linear-gradient(90deg, transparent, var(--gold)); }
+.hero-sub::after { transform: scaleX(-1); }
+.ios-steps { margin: 0 0 1rem; padding-inline-start: 1.2rem; display: grid; gap: .5rem; line-height: 1.5; }
 .brand small { color: var(--muted); font-size: .85rem; }
 .topnav { display: flex; align-items: center; gap: 1.2rem; }
 .topnav a:not(.btn) { color: var(--plum); text-decoration: none; font-weight: 600; }
@@ -233,6 +247,11 @@ input[dir="ltr"] { text-align: right; }
 .mine-list li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; background: var(--petal); border-radius: 14px; padding: .7rem 1rem; }
 .mine-list li span { display: flex; flex-direction: column; }
 .mine-list small { color: var(--muted); }
+.terms-dialog { max-width: min(520px, 94vw); }
+.terms-dialog h3 { margin-bottom: .8rem; }
+.terms-text p { margin: 0 0 .6rem; line-height: 1.6; }
+.terms-dialog menu { justify-content: center; margin-top: 1rem; }
+.terms-check .link { padding: 0; }
 .status-tag { font-size: .82rem; font-weight: 800; border-radius: 999px; padding: .2em .7em; white-space: nowrap; margin-inline-start: auto; }
 .status-tag.wait { background: #fff3d6; color: #8a5a00; }
 .status-tag.ok { background: #e3f3e8; color: var(--ok); }
@@ -259,6 +278,8 @@ input[dir="ltr"] { text-align: right; }
 .hours-table tr.today th::after { content: " · היום"; color: var(--rose-d); font-size: .85em; }
 .extra-hours { display: grid; gap: .2rem; background: var(--petal); border-radius: 12px; padding: .6rem .9rem; margin: -.4rem 0 1rem; color: #5a4352; font-weight: 600; font-size: .95rem; }
 .extra-hours b { color: var(--plum); }
+.hours-note { display: block; background: #f3eef8; color: var(--plum); border-radius: 12px; padding: .65rem .9rem; margin: -.4rem 0 1rem; font-weight: 700; text-decoration: none; }
+.hours-note:hover { background: #ebe2f3; }
 .contact { display: grid; gap: .4rem; }
 .contact-row { text-decoration: none; color: var(--plum); font-weight: 600; padding: .4rem 0; }
 .contact-row:hover { color: var(--rose-d); }
@@ -391,7 +412,7 @@ input[dir="ltr"] { text-align: right; }
   .hero { grid-template-columns: 1fr; padding-top: 1.5rem; text-align: center; }
   .hero-art { max-width: 300px; order: -1; }
   .next-slot { top: 2%; }
-  .lead { margin-inline: auto; }
+  .hero-sub { justify-content: center; }
   .hero-cta, .hero-points { justify-content: center; }
   .grid-2 { grid-template-columns: 1fr; }
   .topnav a:not(.btn) { display: none; }

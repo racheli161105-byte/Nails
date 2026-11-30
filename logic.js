@@ -78,8 +78,9 @@ const overlaps = (aStart, aEnd, bStart, bEnd) => aStart < bEnd && bStart < aEnd;
  * hours: [{weekday, start:"09:00", end:"14:00"}] (several ranges per day allowed)
  * busy:  [{start, end}] in ms — booked appointments and blocked time
  */
-export function generateSlots({ date, hours, minutes, busy = [], now = Date.now(), step = 15, minNotice = 60, tz = TZ, openings = [] }) {
+export function generateSlots({ date, hours, minutes, busy = [], now = Date.now(), step = 15, minNotice = 60, tz = TZ, openings = [], compact = false }) {
   if (!minutes || minutes <= 0) return [];
+  if (compact) return compactSlots({ date, hours, minutes, busy, now, minNotice, tz, openings });
   const ranges = rangesForDay(date, hours, openings, tz);
   const earliest = now + minNotice * MIN;
   const out = [];
@@ -98,6 +99,42 @@ export function generateSlots({ date, hours, minutes, busy = [], now = Date.now(
     }
   }
   return out.sort((a, b) => a.start - b.start);
+}
+
+/**
+ * "No gaps" mode: appointments chain back to back.
+ * In every free stretch of the day (between opening, existing appointments and closing)
+ * the offered times are the stretch's start, then start + one treatment, and so on;
+ * plus a time that ends exactly when the next appointment begins.
+ * E.g. a 90-minute treatment on an empty morning from 09:00: 09:00, 10:30, 12:00, 13:30.
+ */
+export function compactSlots({ date, hours, minutes, busy = [], now = Date.now(), minNotice = 60, tz = TZ, openings = [] }) {
+  const earliest = now + minNotice * MIN;
+  const dayStart = zonedTime(date, "00:00", tz);
+  const toMin = ms => Math.round((ms - dayStart) / MIN);
+  const taken = busy.map(b => ({ s: toMin(b.start), e: toMin(b.end) })).sort((a, b) => a.s - b.s);
+  const out = new Map();
+  const add = m => {
+    const start = zonedTime(date, fromMinutes(m), tz);
+    if (start >= earliest && !out.has(start)) out.set(start, { label: fromMinutes(m), start, end: start + minutes * MIN });
+  };
+  for (const r of rangesForDay(date, hours, openings, tz)) {
+    const from = toMinutes(r.start), to = toMinutes(r.end);
+    // free stretches inside this range
+    let cursor = from;
+    const stretches = [];
+    for (const t of taken) {
+      if (t.e <= cursor || t.s >= to) continue;
+      if (t.s > cursor) stretches.push({ s: cursor, e: Math.min(t.s, to), beforeBooking: t.s < to });
+      cursor = Math.max(cursor, t.e);
+    }
+    if (cursor < to) stretches.push({ s: cursor, e: to, beforeBooking: false });
+    for (const st of stretches) {
+      for (let m = st.s; m + minutes <= st.e; m += minutes) add(m);
+      if (st.beforeBooking && st.e - minutes >= st.s) add(st.e - minutes); // ends right as the next one starts
+    }
+  }
+  return [...out.values()].sort((a, b) => a.start - b.start);
 }
 
 /**
@@ -236,11 +273,11 @@ export function bookingMessage({ business, service, start, name, phone, tz = TZ 
 }
 
 export function reminderMessage({ business, service, start, name, tz = TZ }) {
-  return `היי ${name} 🌸\nתזכורת לתור שלך ב${business}:\n✨ ${service}\n📅 ${whenLabel(start, tz)}\nמחכה לך!`;
+  return `היי ${name} 🌸\nתזכורת לתור שלך ב-${business}:\n✨ ${service}\n📅 ${whenLabel(start, tz)}\nמחכה לך!`;
 }
 
 export function approvedMessage({ business, service, start, name, address = "", tz = TZ }) {
-  return `היי ${name} 🌸\nהתור שלך ב${business} אושר ✓\n✨ ${service}\n📅 ${whenLabel(start, tz)}${address ? `\n📍 ${address}` : ""}\nמחכה לך!`;
+  return `היי ${name} 🌸\nהתור שלך ב-${business} אושר ✓\n✨ ${service}\n📅 ${whenLabel(start, tz)}${address ? `\n📍 ${address}` : ""}\nמחכה לך!`;
 }
 
 export function declinedMessage({ business, service, start, name, tz = TZ }) {

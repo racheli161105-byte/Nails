@@ -18,18 +18,24 @@ create extension if not exists btree_gist;
 
 create table if not exists settings (
   id int primary key default 1 check (id = 1),
-  name text not null default 'Nails',
-  tagline text not null default 'ציפורניים וגבות',
+  name text not null default 'Hodaya',
+  tagline text not null default 'Nails & Brows',
   phone text not null default '0537267418',
   address text not null default 'אסתר המלכה 7, קומה 3 דירה 9, כרמי גת',
   instagram text not null default '',
   slot_step int not null default 30 check (slot_step in (5, 10, 15, 20, 30, 60)),
   min_notice_minutes int not null default 60 check (min_notice_minutes >= 0),
   max_days int not null default 30 check (max_days between 1 and 180),
-  cancel_hours int not null default 12 check (cancel_hours >= 0),
-  require_approval boolean not null default true   -- new bookings wait for the owner's OK
+  cancel_hours int not null default 24 check (cancel_hours >= 0),
+  require_approval boolean not null default true,  -- new bookings wait for the owner's OK
+  terms text not null default '',                   -- shown to customers when they open the site
+  compact boolean not null default true,            -- offer back-to-back times only (no gaps between appointments)
+  hours_note text not null default ''               -- shown under the opening hours (e.g. evenings by arrangement)
 );
 alter table settings add column if not exists require_approval boolean not null default true;
+alter table settings add column if not exists terms text not null default '';
+alter table settings add column if not exists compact boolean not null default true;
+alter table settings add column if not exists hours_note text not null default '';
 
 -- who may open the admin screen (the e-mail she signs in with)
 create table if not exists admins (
@@ -251,11 +257,16 @@ end $$;
 
 -- ---------- starting data (edit freely from the admin screen) ----------
 
-insert into settings (id) values (1) on conflict (id) do nothing;
+insert into settings (id, hours_note, terms) values (1, '🌙 תורים בערב: בתיאום ישיר עם הודיה בוואטסאפ', 'תקנון קביעת תורים
+• התור נשמר עבורך מיד, אבל הוא ממתין לאישור של הודיה. תקבלי הודעה כשהתור יאושר.
+• ביטול או שינוי של תור אפשריים עד 24 שעות לפני מועד התור, דרך האתר (“התורים שלי”) או בהודעת וואטסאפ.
+• ביטול פחות מ-24 שעות לפני התור, או אי-הגעה, יחויבו במחיר המלא של הטיפול.
+• איחור של יותר מ-10 דקות יקוצץ מזמן הטיפול, ככל שהדבר אפשרי.
+תודה על ההבנה 💅') on conflict (id) do nothing;
 
 insert into services (name, description, minutes, price, sort)
 select * from (values
-  ('לק ג׳ל', 'הסרה, טיפוח ציפורן ולק ג׳ל בצבע לבחירה', 60, 140, 1),
+  ('לק ג׳ל', 'הסרה, טיפוח ציפורן ולק ג׳ל בצבע לבחירה', 90, 140, 1),
   ('בנייה בג׳ל', 'בנייה מלאה בטכניקת ג׳ל, צורה ואורך לבחירה', 120, 280, 2),
   ('ג׳ל ברגליים', 'טיפוח כפות הרגליים ולק ג׳ל', 60, 130, 3),
   ('עיצוב גבות', 'עיצוב וסידור הגבות לפי מבנה הפנים', 30, 70, 4),
@@ -265,10 +276,10 @@ where not exists (select 1 from services);
 
 insert into hours (weekday, start_time, end_time)
 select * from (values
-  (0, time '09:00', time '15:30'), (0, time '19:15', time '22:30'),
+  (0, time '09:00', time '15:30'),
   (1, time '09:00', time '15:30'),
   (2, time '09:00', time '15:30'),
-  (3, time '09:00', time '15:30'), (3, time '19:15', time '22:30'),
+  (3, time '09:00', time '15:30'),
   (4, time '09:00', time '15:30')
 ) v(weekday, start_time, end_time)
 where not exists (select 1 from hours);

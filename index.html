@@ -3,10 +3,15 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Nails · ציפורניים וגבות · קביעת תור</title>
+  <title>Hodaya Nails · ציפורניים וגבות · קביעת תור</title>
   <meta name="description" content="קובעים תור לציפורניים ולגבות בשלוש לחיצות: בוחרים טיפול, רואים רק שעות פנויות, ומקבלים אישור." />
   <meta name="theme-color" content="#4a1d3f" />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Hodaya" />
+  <link rel="preload" href="font-logo.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Frank+Ruhl+Libre:wght@500;700;900&display=swap" rel="stylesheet" />
@@ -17,11 +22,12 @@
   <header class="topbar">
     <a class="brand" href="#top" aria-label="לדף הבית">
       <img class="brand-mark" src="favicon.svg" alt="" />
-      <span><b class="brand-name" data-bind="name">Nails</b><small data-bind="tagline">ציפורניים וגבות</small></span>
+      <span class="wordmark"><b class="brand-name" data-bind="name">Hodaya</b><small class="he">ציפורניים וגבות</small></span>
     </a>
     <nav class="topnav">
       <a href="#services-info">מחירון</a>
       <a href="#info">שעות ומיקום</a>
+      <button type="button" class="btn btn-ghost btn-sm" id="installBtn" hidden>📲 להתקנה</button>
       <a href="#book" class="btn btn-primary btn-sm">קביעת תור</a>
     </nav>
   </header>
@@ -34,8 +40,10 @@
     <section class="hero">
       <div class="hero-text">
         <p class="eyebrow">💅 ציפורניים · ✨ גבות · קביעת תור אונליין</p>
-        <h1><span data-bind="name">Nails</span><em>יופי שמתחיל בפרטים הקטנים</em></h1>
-        <p class="lead">בוחרים טיפול, רואים רק את השעות שבאמת פנויות, וקובעים. בלי הודעות הלוך ושוב, ותוך פחות מדקה.</p>
+        <div class="lockup">
+          <h1 class="hero-wordmark"><span data-bind="name">Hodaya</span><span class="hero-sub" data-bind="tagline">Nails</span></h1>
+          <a class="hero-phone" id="brandPhone" dir="ltr" href="tel:0537267418">053-7267418</a>
+        </div>
         <div class="hero-cta">
           <a href="#book" class="btn btn-primary btn-lg">לקביעת תור ←</a>
           <a class="btn btn-ghost btn-lg" id="heroWa" href="#" target="_blank" rel="noopener">💬 שאלה בוואטסאפ</a>
@@ -91,6 +99,7 @@
             <div class="addon-list" id="addonList"></div>
           </fieldset>
           <label class="wide">הערה <small>(לא חובה)</small><textarea name="note" rows="2" maxlength="300" placeholder="למשל: צבע שאת רוצה, אורך, אלרגיה…"></textarea></label>
+          <label class="wide check-row terms-check" id="termsCheckRow" hidden><input type="checkbox" name="terms" /> <span>קראתי ואני מסכימה ל<button type="button" class="link" data-open-terms>תקנון</button> (ביטול פחות מ-24 שעות לפני התור מחויב במחיר מלא)</span></label>
           <p class="form-error" id="formError" role="alert" hidden></p>
           <div class="form-actions wide">
             <button type="button" class="btn btn-ghost" data-back="2">→ חזרה</button>
@@ -142,6 +151,7 @@
         <h2>שעות פעילות</h2>
         <table class="hours-table" id="hoursTable"></table>
         <p class="extra-hours" id="extraHours" hidden></p>
+        <a class="hours-note" id="hoursNote" target="_blank" rel="noopener" hidden></a>
         <div class="contact">
           <a id="mapLink" target="_blank" rel="noopener" class="contact-row">📍 <span data-bind="address"></span></a>
           <a id="waLink" target="_blank" rel="noopener" class="contact-row">💬 וואטסאפ: <span dir="ltr" data-bind="phone"></span></a>
@@ -153,9 +163,29 @@
 
   <footer class="foot">
     <p>נבנה על ידי <b>רחלי ארזון</b> · HTML, CSS, JavaScript ו-PostgreSQL (Supabase)</p>
+    <p><button type="button" class="link" data-open-terms>📜 תקנון</button></p>
     <a href="admin.html" class="foot-admin">🔑 כניסת בעלת העסק</a>
   </footer>
 
+  <dialog class="dialog terms-dialog" id="termsDialog" aria-labelledby="termsTitle">
+    <form method="dialog">
+      <h3 id="termsTitle">לפני שקובעים תור 💅</h3>
+      <div class="terms-text" id="termsText"></div>
+      <menu><button value="ok" class="btn btn-primary btn-lg" id="termsOk">קראתי ואני מסכימה</button></menu>
+    </form>
+  </dialog>
+
+  <dialog class="dialog" id="iosInstall">
+    <form method="dialog">
+      <h3>📲 התקנה באייפון</h3>
+      <ol class="ios-steps">
+        <li>לוחצים על כפתור השיתוף <b>⬆️</b> בתחתית Safari</li>
+        <li>גוללים ובוחרים <b>"הוספה למסך הבית"</b></li>
+        <li>לוחצים <b>"הוסף"</b>, והאייקון יופיע במסך הבית</li>
+      </ol>
+      <menu><button value="ok" class="btn btn-primary">הבנתי</button></menu>
+    </form>
+  </dialog>
   <dialog class="dialog" id="confirmDialog">
     <form method="dialog">
       <p id="confirmText"></p>

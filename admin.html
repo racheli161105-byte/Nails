@@ -3,10 +3,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>ניהול תורים · Nails</title>
+  <title>ניהול תורים · Hodaya</title>
   <meta name="robots" content="noindex" />
   <meta name="theme-color" content="#4a1d3f" />
-  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="icon-admin.svg" type="image/svg+xml" />
+  <link rel="manifest" href="admin.webmanifest" />
+  <link rel="apple-touch-icon" href="apple-touch-icon-admin.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="ניהול Hodaya" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Frank+Ruhl+Libre:wght@500;700;900&display=swap" rel="stylesheet" />
@@ -16,7 +20,7 @@
   <main>
     <!-- ============ login ============ -->
     <section class="card login" id="loginView" hidden>
-      <div class="brand"><img src="favicon.svg" class="brand-mark" alt="" /><span><b class="brand-name">Nails</b><small>ניהול תורים</small></span></div>
+      <div class="brand"><img src="favicon.svg" class="brand-mark" alt="" /><span><b class="brand-name">Hodaya</b><small>ניהול תורים</small></span></div>
       <h2>כניסת בעלת העסק</h2>
       <form id="loginForm">
         <p class="demo-hint" id="demoHint" hidden>🧪 מצב הדגמה: אפשר להיכנס עם כל אימייל והסיסמה <b>1234</b></p>
@@ -31,8 +35,9 @@
     <!-- ============ dashboard ============ -->
     <section id="appView" hidden>
       <header class="admin-top" style="padding-top:1.2rem">
-        <div class="brand"><img src="favicon.svg" class="brand-mark" alt="" /><span><b class="brand-name" id="bizName">Nails</b><small>ניהול תורים</small><span class="live-dot">מחובר · מתעדכן בזמן אמת</span></span></div>
+        <div class="brand"><img src="favicon.svg" class="brand-mark" alt="" /><span><b class="brand-name" id="bizName">Hodaya</b><small>ניהול תורים</small><span class="live-dot">מחובר · מתעדכן בזמן אמת</span></span></div>
         <div class="actions">
+          <button class="btn btn-ghost btn-sm" id="installBtn" hidden>📲 התקנת האפליקציה</button>
           <button class="btn btn-primary btn-sm" id="addBookingBtn">+ תור ידני</button>
           <a class="btn btn-ghost btn-sm" href="index.html" target="_blank" rel="noopener">לאתר ↗</a>
           <button class="btn btn-ghost btn-sm" id="logout">יציאה</button>
@@ -126,6 +131,9 @@
           <label>תור מוקדם ביותר<select name="minNotice"><option value="0">מיד</option><option value="60">שעה מראש</option><option value="180">3 שעות מראש</option><option value="720">12 שעות מראש</option><option value="1440">יום מראש</option></select></label>
           <label>כמה זמן קדימה אפשר לקבוע<select name="maxDays"><option value="14">שבועיים</option><option value="30">חודש</option><option value="60">חודשיים</option></select></label>
           <label class="wide check-row"><input type="checkbox" name="requireApproval" /> <span><b>אישור ידני לכל תור</b><small>תור חדש נשמר ללקוחה (אף אחת אחרת לא יכולה לקחת אותו) אבל מחכה לאישור שלך. בלי הסימון, תורים מאושרים מיד.</small></span></label>
+          <label class="wide check-row"><input type="checkbox" name="compact" /> <span><b>תורים ברצף, בלי חורים</b><small>הלקוחות יראו רק שעות שמתחברות לתור שלפני או אחרי. למשל, לק ג׳ל של שעה וחצי: 9:00, 10:30, 12:00. בלי הסימון, כל השעות לפי "מרווח בין שעות".</small></span></label>
+          <label class="wide">הערה מתחת לשעות הפעילות <small>(למשל תורים בערב בתיאום. לחיצה עליה פותחת וואטסאפ)</small><input name="hoursNote" maxlength="200" /></label>
+          <label class="wide">תקנון <small>(מוצג ללקוחות בכניסה הראשונה לאתר. השורה הראשונה היא הכותרת)</small><textarea name="terms" rows="7"></textarea></label>
           <label>ביטול עצמי עד<select name="cancelHours"><option value="0">עד הרגע האחרון</option><option value="12">12 שעות לפני</option><option value="24">24 שעות לפני</option><option value="48">48 שעות לפני</option></select></label>
           <div class="wide"><button class="btn btn-primary" type="submit">שמירה</button></div>
         </form>
@@ -153,6 +161,17 @@
     </form>
   </dialog>
 
+  <dialog class="dialog" id="iosInstall">
+    <form method="dialog">
+      <h3>📲 התקנה באייפון</h3>
+      <ol class="ios-steps">
+        <li>לוחצים על כפתור השיתוף <b>⬆️</b> בתחתית Safari</li>
+        <li>גוללים ובוחרים <b>"הוספה למסך הבית"</b></li>
+        <li>לוחצים <b>"הוסף"</b>, והאייקון יופיע במסך הבית</li>
+      </ol>
+      <menu><button value="ok" class="btn btn-primary">הבנתי</button></menu>
+    </form>
+  </dialog>
   <dialog class="dialog" id="confirmDialog">
     <form method="dialog">
       <p id="confirmText"></p>

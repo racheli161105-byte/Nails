@@ -3,6 +3,7 @@
  */
 import { createApi } from "./api.js";
 import { PHOTOS } from "./photos.js";
+import { setupInstall, registerSW } from "./install.js";
 import {
   generateSlots, upcomingDays, zonedTime, addDays, validateBooking, ERROR_TEXT, DAY_SHORT, DAY_NAMES,
   priceLabel, dateLabel, whenLabel, waLink, bookingMessage, googleCalendarLink, icsFile,
@@ -15,7 +16,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 const MINE_KEY = "nails-mine";
 
 let api, data;
-const ui = { service: null, date: null, slot: null, busy: [], refresh: null, last: null };
+const ui = { service: null, date: null, slot: null, busy: [], refresh: null, last: null, pick: 0 };
 
 /* ---------- helpers ---------- */
 
@@ -107,7 +108,9 @@ function renderDays() {
 /** Start on the first day that still has a free time (today may already be full or over). */
 async function autoPickDay(days) {
   const open = days.filter(d => d.open).map(d => d.date);
+  const token = ++ui.pick; // a click by the customer (or a new search) stops this scan
   for (let i = open.indexOf(ui.date); i >= 0 && i < Math.min(open.length, 14); i++) {
+    if (token !== ui.pick) return;
     ui.date = open[i];
     $$("#days .day").forEach(x => { const on = x.dataset.date === ui.date; x.classList.toggle("on", on); x.setAttribute("aria-selected", on); });
     if (await loadSlots() !== 0) break;
@@ -118,6 +121,7 @@ async function autoPickDay(days) {
 $("#days").addEventListener("click", e => {
   const b = e.target.closest(".day:not([disabled])");
   if (!b) return;
+  ui.pick++;
   ui.date = b.dataset.date;
   $$("#days .day").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", x === b); });
   loadSlots();
@@ -139,7 +143,7 @@ async function loadSlots(quiet = false) {
   }
   if (date !== ui.date) return null; // the user already picked another day
   const slots = generateSlots({
-    date, hours: data.hours, openings: data.openings || [], minutes: ui.service.minutes, busy: ui.busy,
+    date, hours: data.hours, openings: data.openings || [], minutes: ui.service.minutes, busy: ui.busy, compact: data.settings.compact !== false,
     step: data.settings.step, minNotice: data.settings.minNotice
   });
   $("#slotsTitle").textContent = `שעות פנויות ב${dateLabel(date)}:`;
@@ -205,6 +209,7 @@ $("#bookForm").addEventListener("submit", async e => {
   const code = validateBooking({ service: ui.service, start: ui.slot, name, phone },
     { hours: data.hours, openings: data.openings || [], busy: [], minNotice: data.settings.minNotice, maxDays: data.settings.maxDays });
   if (code) { showError(ERROR_TEXT[code]); (code === "bad_phone" ? f.phone : f.name).focus(); return; }
+  if (!$("#termsCheckRow").hidden && !f.terms.checked) { showError("צריך לאשר את התקנון כדי לקבוע תור."); return; }
   const btn = $("#submitBtn");
   btn.disabled = true; btn.textContent = "קובעת…";
   try {
@@ -320,10 +325,12 @@ $("#mineList").addEventListener("click", async e => {
 
 function renderInfo() {
   const st = data.settings;
-  document.title = `${st.name} · ${st.tagline} · קביעת תור`;
+  document.title = `${st.name} ${st.tagline} · ציפורניים וגבות · קביעת תור`;
   for (const el of $$("[data-bind]")) el.textContent = st[el.dataset.bind] ?? "";
   const wa = waLink(st.phone, `היי ${st.name}, יש לי שאלה 🙂`);
   $("#heroWa").href = wa; $("#waLink").href = wa;
+  $("#brandPhone").textContent = st.phone.replace(/^(\d{3})(\d+)$/, "$1-$2");
+  $("#brandPhone").href = `tel:${st.phone}`;
   $("#mapLink").href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery(st.address))}`;
   $("#mapLink").hidden = !st.address;
   $("#igLink").hidden = !st.instagram;
@@ -333,6 +340,10 @@ function renderInfo() {
     const today = new Date().getDay() === wd;
     return `<tr class="${today ? "today" : ""}"><th>${d}</th><td>${r.length ? r.map(h => `${h.start}–${h.end}`).join(" · ") : "סגור"}</td></tr>`;
   }).join("");
+  const note = (st.hoursNote || "").trim();
+  $("#hoursNote").hidden = !note;
+  $("#hoursNote").textContent = note;
+  $("#hoursNote").href = waLink(st.phone, `היי ${st.name}, אשמח לקבוע תור בערב 🌙`);
   const extra = (data.openings || []).slice(0, 4);
   $("#extraHours").hidden = !extra.length;
   $("#extraHours").innerHTML = extra.length ? `<b>✨ שעות נוספות בקרוב</b>` + extra.map(o =>
@@ -340,6 +351,7 @@ function renderInfo() {
 }
 
 function prefill() {
+  if (data?.settings) $("#bookForm [name=terms]").checked = termsAgreed(); // a reset form keeps her earlier agreement
   try {
     const me = JSON.parse(localStorage.getItem("nails-me"));
     if (me) { $("#bookForm [name=name]").value = me.name || ""; $("#bookForm [name=phone]").value = me.phone || ""; }
@@ -349,6 +361,33 @@ function prefill() {
 $("#bookForm [name=phone]").addEventListener("blur", e => {
   if (e.target.value && !isValidPhone(e.target.value)) showError(ERROR_TEXT.bad_phone);
 });
+
+/* ---------- terms ---------- */
+
+// the terms open every time the site is opened; agreeing once is enough for this visit
+let agreedThisVisit = false;
+const termsAgreed = () => agreedThisVisit;
+
+function renderTerms() {
+  const t = (data.settings.terms || "").trim();
+  $("#termsCheckRow").hidden = !t;
+  $$("[data-open-terms]").forEach(b => { b.closest("p")?.toggleAttribute("hidden", !t); });
+  if (!t) return;
+  const [title, ...lines] = t.split("\n");
+  $("#termsTitle").textContent = title.trim() || "תקנון";
+  $("#termsText").innerHTML = lines.filter(l => l.trim()).map(l => `<p>${esc(l.trim())}</p>`).join("");
+  $("#bookForm [name=terms]").checked = termsAgreed();
+}
+function openTerms() {
+  const d = $("#termsDialog");
+  if (typeof d.showModal === "function" && !d.open) d.showModal();
+}
+$("#termsDialog").addEventListener("close", () => {
+  if ($("#termsDialog").returnValue !== "ok") return; // closed with Esc: not an agreement
+  agreedThisVisit = true;
+  $("#bookForm [name=terms]").checked = true;
+});
+document.addEventListener("click", e => { if (e.target.closest("[data-open-terms]")) { e.preventDefault(); openTerms(); } });
 
 /* ---------- photos ---------- */
 
@@ -422,7 +461,7 @@ async function renderNextSlot() {
   let busy;
   try { busy = await api.busy(zonedTime(days[0].date, "00:00"), zonedTime(addDays(days[days.length - 1].date, 1), "00:00")); } catch { return; }
   for (const d of days) {
-    const slot = generateSlots({ date: d.date, hours: data.hours, openings: data.openings || [], minutes: service.minutes, busy, step: data.settings.step, minNotice: data.settings.minNotice })[0];
+    const slot = generateSlots({ date: d.date, hours: data.hours, openings: data.openings || [], compact: data.settings.compact !== false, minutes: service.minutes, busy, step: data.settings.step, minNotice: data.settings.minNotice })[0];
     if (!slot) continue;
     const today = todayIn();
     const when = d.date === today ? "היום" : d.date === addDays(today, 1) ? "מחר" : `יום ${DAY_NAMES[d.weekday]}`;
@@ -447,6 +486,8 @@ $("#nextSlot").addEventListener("click", () => {
 
 /* ---------- start ---------- */
 
+registerSW();
+
 (async function init() {
   try {
     api = await createApi();
@@ -456,7 +497,10 @@ $("#nextSlot").addEventListener("click", () => {
     return;
   }
   if (api.mode === "demo") $("#demoBanner").hidden = false;
+  setupInstall($("#installBtn"), $("#iosInstall"));
   renderInfo();
+  renderTerms();
+  if ((data.settings.terms || "").trim()) openTerms();
   renderPhotos();
   renderServices();
   renderAddons();

@@ -50,7 +50,7 @@ async function liveApi() {
       return {
         settings: { name: st.name, tagline: st.tagline, phone: st.phone, address: st.address, instagram: st.instagram,
           step: st.slot_step, minNotice: st.min_notice_minutes, maxDays: st.max_days, cancelHours: st.cancel_hours,
-          requireApproval: st.require_approval !== false },
+          requireApproval: st.require_approval !== false, terms: st.terms || "", compact: st.compact !== false, hoursNote: st.hours_note || "" },
         services: ok(sv).map(x => ({ id: x.id, name: x.name, description: x.description, minutes: x.minutes, price: x.price, sort: x.sort, active: x.active })),
         hours: ok(h).map(x => ({ id: x.id, weekday: x.weekday, start: t(x.start_time), end: t(x.end_time) })),
         addons: ad.error ? [] : ad.data.map(x => ({ id: x.id, name: x.name, price: x.price, sort: x.sort, active: x.active })),
@@ -111,7 +111,7 @@ async function liveApi() {
       ok(await sb.from("settings").update({
         name: s.name, tagline: s.tagline, phone: normalizePhone(s.phone), address: s.address, instagram: s.instagram,
         slot_step: s.step, min_notice_minutes: s.minNotice, max_days: s.maxDays, cancel_hours: s.cancelHours,
-        require_approval: s.requireApproval !== false
+        require_approval: s.requireApproval !== false, terms: s.terms ?? "", compact: s.compact !== false, hours_note: s.hoursNote ?? ""
       }).eq("id", 1));
     },
     async saveService(s) {
@@ -145,12 +145,13 @@ async function liveApi() {
    Demo (localStorage)
    ===================================================================== */
 
-const KEY = "nails-demo-v8";
+const KEY = "nails-demo-v12";
+const DEMO_TERMS = "תקנון קביעת תורים\n• התור נשמר עבורך מיד, אבל הוא ממתין לאישור של הודיה. תקבלי הודעה כשהתור יאושר.\n• ביטול או שינוי של תור אפשריים עד 24 שעות לפני מועד התור, דרך האתר (“התורים שלי”) או בהודעת וואטסאפ.\n• ביטול פחות מ-24 שעות לפני התור, או אי-הגעה, יחויבו במחיר המלא של הטיפול.\n• איחור של יותר מ-10 דקות יקוצץ מזמן הטיפול, ככל שהדבר אפשרי.\nתודה על ההבנה 💅";
 const DEMO_PASSWORD = "1234";
 
 function seed(now = Date.now()) {
   const services = [
-    { id: 1, name: "לק ג׳ל", description: "הסרה, טיפוח ציפורן ולק ג׳ל בצבע לבחירה", minutes: 60, price: 140, sort: 1, active: true },
+    { id: 1, name: "לק ג׳ל", description: "הסרה, טיפוח ציפורן ולק ג׳ל בצבע לבחירה", minutes: 90, price: 140, sort: 1, active: true },
     { id: 2, name: "בנייה בג׳ל", description: "בנייה מלאה בטכניקת ג׳ל, צורה ואורך לבחירה", minutes: 120, price: 280, sort: 2, active: true },
     { id: 3, name: "ג׳ל ברגליים", description: "טיפוח כפות הרגליים ולק ג׳ל", minutes: 60, price: 130, sort: 3, active: true },
     { id: 4, name: "עיצוב גבות", description: "עיצוב וסידור הגבות לפי מבנה הפנים", minutes: 30, price: 70, sort: 4, active: true },
@@ -158,12 +159,11 @@ function seed(now = Date.now()) {
   ];
   const hours = [];
   let hid = 1;
-  // Sunday–Thursday 09:00–15:30, evenings on Sunday and Wednesday 19:15–22:30
+  // Sunday–Thursday 09:00–15:30; evenings are arranged directly with Hodaya
   for (const wd of [0, 1, 2, 3, 4]) hours.push({ id: hid++, weekday: wd, start: "09:00", end: "15:30" });
-  for (const wd of [0, 3]) hours.push({ id: hid++, weekday: wd, start: "19:15", end: "22:30" });
   // a few example appointments (invented names) so the calendar isn't empty
   const today = todayIn(now);
-  const ex = [[1, "10:00", 1, "דוגמה · נועה"], [1, "12:30", 2, "דוגמה · מיכל"], [2, "09:00", 3, "דוגמה · שירה"], [3, "11:00", 1, "דוגמה · רוני"], [4, "13:00", 3, "דוגמה · דנה"]];
+  const ex = [[1, "09:00", 1, "דוגמה · נועה"], [1, "10:30", 2, "דוגמה · מיכל"], [2, "09:00", 3, "דוגמה · שירה"], [3, "09:00", 1, "דוגמה · רוני"], [4, "09:00", 3, "דוגמה · דנה"]];
   const bookings = [];
   for (const [d, time, sid, name] of ex) {
     let date = addDays(today, d);
@@ -173,8 +173,8 @@ function seed(now = Date.now()) {
     bookings.push({ id: crypto.randomUUID(), serviceId: sid, serviceName: s.name, start, end: start + s.minutes * MINUTE_MS, name, phone: "0500000000", note: "", status: bookings.length === 1 ? "pending" : "booked", source: "web", created: now });
   }
   return {
-    settings: { name: "Nails", tagline: "ציפורניים וגבות", phone: "0537267418", address: "אסתר המלכה 7, קומה 3 דירה 9, כרמי גת", instagram: "",
-      step: 30, minNotice: 60, maxDays: 30, cancelHours: 12, requireApproval: true },
+    settings: { name: "Hodaya", tagline: "Nails & Brows", hoursNote: "🌙 תורים בערב: בתיאום ישיר עם הודיה בוואטסאפ", phone: "0537267418", address: "אסתר המלכה 7, קומה 3 דירה 9, כרמי גת", instagram: "",
+      step: 30, minNotice: 60, maxDays: 30, cancelHours: 24, requireApproval: true, terms: DEMO_TERMS, compact: true },
     services, hours, blocks: [], openings: [], bookings, nextId: 100,
     addons: [
       { id: 1, name: "השלמת ציפורן", price: 10, sort: 1, active: true },

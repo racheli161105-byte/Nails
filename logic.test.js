@@ -5,6 +5,7 @@ import {
   normalizePhone, isValidPhone, waLink, durationLabel, googleCalendarLink, icsFile, placeInDay, weekBounds,
   groupByDay, priceLabel, bookingMessage, dateLabel, mapQuery, addonsNote, totalPrice, rangesForDay
 } from "./logic.js";
+import { compactSlots } from "./logic.js";
 
 const HOURS = [
   { weekday: 0, start: "09:00", end: "13:00" },
@@ -85,6 +86,23 @@ test("labels in Hebrew", () => {
   assert.equal(dateLabel("2026-12-02"), "יום רביעי, 2 בדצמבר");
   const msg = bookingMessage({ business: "Nails", service: "לק ג׳ל", start: zonedTime("2026-12-02", "11:00"), name: "נועה", phone: "0501234567" });
   assert.match(msg, /יום רביעי, 2 בדצמבר בשעה 11:00/);
+});
+
+test("no-gaps mode: appointments chain back to back", () => {
+  const H = [{ weekday: 3, start: "09:00", end: "15:30" }, { weekday: 3, start: "19:15", end: "22:30" }];
+  const day = "2026-12-02", at = t => zonedTime(day, t);
+  const opts = { date: day, hours: H, now: NOW, minNotice: 0 };
+  // empty day, 90-minute gel: 09:00, 10:30, 12:00, 13:30 — and the evening from 19:15
+  assert.deepEqual(compactSlots({ ...opts, minutes: 90 }).map(s => s.label), ["09:00", "10:30", "12:00", "13:30", "19:15", "20:45"]);
+  // after gel 09:00–10:30 and brows 10:30–11:00, the next gel starts at 11:00, not 12:00 with an hour's hole
+  const busy = [{ start: at("09:00"), end: at("10:30") }, { start: at("10:30"), end: at("11:00") }];
+  assert.deepEqual(compactSlots({ ...opts, minutes: 90, busy }).map(s => s.label).slice(0, 3), ["11:00", "12:30", "14:00"]);
+  // a booking in the middle: offered times touch it from both sides
+  const mid = [{ start: at("12:00"), end: at("13:00") }];
+  const labels = compactSlots({ ...opts, minutes: 60, busy: mid }).map(s => s.label);
+  assert.deepEqual(labels.filter(l => l < "15:30"), ["09:00", "10:00", "11:00", "13:00", "14:00"]);
+  // the switch in generateSlots
+  assert.deepEqual(generateSlots({ ...opts, minutes: 90, compact: true }).map(s => s.label).slice(0, 2), ["09:00", "10:30"]);
 });
 
 test("one-off openings add hours to that date only", () => {

@@ -5,15 +5,11 @@
   </defs>
   <circle cx="32" cy="32" r="31" fill="url(#bg)"/>
   <circle cx="32" cy="32" r="26.5" fill="none" stroke="url(#gold)" stroke-width="1.1"/>
-  <!-- serif N: thin stems, thick diagonal -->
   <g fill="#fbeeea">
-    <path d="M20.6 19.5h2.4v25h-2.4z"/>
-    <path d="M41 19.5h2.4v25.6H41z"/>
-    <path d="M20.6 19.5h5.3l17.5 25.6h-5.4z"/>
-    <path d="M16.8 18.6h10.4v1.8H16.8z"/>
-    <path d="M37.2 18.6h10v1.8h-10z"/>
-    <path d="M16.8 43.6h10.4v1.8H16.8z"/>
+    <path d="M20.4 19.5h3.2v25h-3.2z"/><path d="M40.4 19.5h3.2v25h-3.2z"/>
+    <path d="M23.6 31.1h16.8v1.8H23.6z"/>
+    <path d="M17 18.6h10v1.8H17z"/><path d="M37 18.6h10v1.8H37z"/>
+    <path d="M17 43.6h10v1.8H17z"/><path d="M37 43.6h10v1.8H37z"/>
   </g>
-  <!-- a little sparkle -->
   <path d="M48.5 11.5c.5 2.6 1.4 3.5 4 4-2.6.5-3.5 1.4-4 4-.5-2.6-1.4-3.5-4-4 2.6-.5 3.5-1.4 4-4z" fill="url(#gold)"/>
 </svg>

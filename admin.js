@@ -2,6 +2,7 @@
  * Owner dashboard: live weekly calendar, manual bookings, services, opening hours, blocked time, settings.
  */
 import { createApi } from "./api.js";
+import { setupInstall, registerSW } from "./install.js";
 import {
   weekStart, addDays, todayIn, zonedTime, zonedParts, weekBounds, placeInDay, groupByDay, toMinutes, fromMinutes,
   DAY_NAMES, DAY_SHORT, dateLabel, whenLabel, durationLabel, priceLabel, waLink, reminderMessage, ERROR_TEXT, isValidPhone,
@@ -119,7 +120,7 @@ function renderPending() {
   const items = [...ui.pending.map(b => ({ b, state: "wait" })), ...ui.answered];
   $("#pendingBox").hidden = !items.length;
   $("#pendingCount").textContent = ui.pending.length || "";
-  document.title = ui.pending.length ? `(${ui.pending.length}) ממתינים · ניהול` : "ניהול תורים · Nails";
+  document.title = ui.pending.length ? `(${ui.pending.length}) ממתינים · ניהול` : "ניהול תורים · Hodaya";
   const st = pub.settings;
   $("#pendingList").innerHTML = items.map(({ b, state }) => {
     const who = `<span class="who"><b>${esc(b.name)} · ${esc(b.serviceName)}</b><small>${esc(whenLabel(b.start))} · <span dir="ltr">${esc(b.phone)}</span>${b.note ? ` · ${esc(b.note)}` : ""}</small></span>`;
@@ -158,7 +159,7 @@ $("#pendingList").addEventListener("click", e => {
   if (d) decline(d.dataset.decline);
   if (done) setTimeout(() => { ui.answered = ui.answered.filter(x => x.b.id !== done.dataset.done); renderPending(); }, 400);
 });
-document.addEventListener("visibilitychange", () => { if (!document.hidden) document.title = "ניהול תורים · Nails"; });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) document.title = "ניהול תורים · Hodaya"; });
 
 function renderStats() {
   const now = Date.now(), today = todayIn(now);
@@ -489,17 +490,23 @@ function renderSettings() {
   const f = $("#settingsForm").elements, s = pub.settings;
   for (const k of ["name", "tagline", "phone", "instagram", "address", "step", "minNotice", "maxDays", "cancelHours"]) f[k].value = s[k] ?? "";
   f.requireApproval.checked = s.requireApproval !== false;
+  f.terms.value = s.terms || "";
+  f.compact.checked = s.compact !== false;
+  f.hoursNote.value = s.hoursNote || "";
 }
 $("#settingsForm").addEventListener("submit", async e => {
   e.preventDefault();
   const f = e.target.elements;
   if (!isValidPhone(f.phone.value)) return toast(ERROR_TEXT.bad_phone);
   const v = { name: f.name.value.trim(), tagline: f.tagline.value.trim(), phone: f.phone.value, instagram: f.instagram.value.trim(), address: f.address.value.trim(),
-    step: +f.step.value, minNotice: +f.minNotice.value, maxDays: +f.maxDays.value, cancelHours: +f.cancelHours.value, requireApproval: f.requireApproval.checked };
+    step: +f.step.value, minNotice: +f.minNotice.value, maxDays: +f.maxDays.value, cancelHours: +f.cancelHours.value, requireApproval: f.requireApproval.checked, terms: f.terms.value.trim(), compact: f.compact.checked, hoursNote: f.hoursNote.value.trim() };
   try { await api.saveSettings(v); pub = await api.loadPublic(); $("#bizName").textContent = pub.settings.name; toast("נשמר ✓"); } catch (err) { toast(errText(err)); }
 });
 
 /* ---------- start ---------- */
+
+registerSW();
+setupInstall($("#installBtn"), $("#iosInstall"));
 
 (async function init() {
   try { api = await createApi(); } catch { toast("אין חיבור לשרת"); return; }

@@ -13,7 +13,7 @@ import { btree_gist } from "@electric-sql/pglite/contrib/btree_gist";
 import { upcomingDays, zonedTime } from "./logic.js";
 
 let db;
-const HOURS = [3].map(weekday => ({ weekday }));            // we book on Wednesdays (open 09–15:30, 19:15–22:30)
+const HOURS = [3].map(weekday => ({ weekday }));            // we book on Wednesdays (open 09:00–15:30)
 const day = upcomingDays(HOURS, 14).filter(d => d.open)[1].date; // a Wednesday 7–13 days ahead
 const at = t => new Date(zonedTime(day, t)).toISOString();
 
@@ -41,11 +41,12 @@ before(async () => {
   `);
   await db.exec(readFileSync(new URL("./schema.sql", import.meta.url), "utf8"));
   await db.exec(readFileSync(new URL("./schema.sql", import.meta.url), "utf8")); // running it twice is safe
+  await db.query("update services set minutes = 60 where id = 1"); // the stories below use a one-hour treatment
 });
 
 test("starting data is there and the schema can be re-run", async () => {
   assert.equal((await db.query("select count(*)::int n from services")).rows[0].n, 5);
-  assert.equal((await db.query("select count(*)::int n from hours")).rows[0].n, 7);
+  assert.equal((await db.query("select count(*)::int n from hours")).rows[0].n, 5);
 });
 
 test("a customer can book a free time", () => as("anon", null, async () => {
@@ -87,14 +88,15 @@ test("…and nothing changed after that attempt", async () => {
 });
 
 test("server checks every rule again", () => as("anon", null, async () => {
-  assert.equal(await err(book(at("16:30"))), "closed", "between the day and the evening");
+  assert.equal(await err(book(at("16:30"))), "closed", "after closing");
+  assert.equal(await err(book(at("19:30"))), "closed", "evenings are by arrangement, not online");
   assert.equal(await err(book(at("15:00"))), "closed", "would end after 15:30");
-  assert.equal(await err(book(at("22:00"))), "closed", "would end after 22:30");
-  assert.equal(await err(book(at("20:00"), "א")), "bad_name");
-  assert.equal(await err(book(at("20:00"), "נועה", "12345")), "bad_phone");
+
+  assert.equal(await err(book(at("09:00"), "א")), "bad_name");
+  assert.equal(await err(book(at("09:00"), "נועה", "12345")), "bad_phone");
   assert.equal(await err(book(new Date(Date.now() + 10 * 60000).toISOString())), "too_soon");
   assert.equal(await err(book(new Date(Date.now() + 90 * 86400000).toISOString())), "too_far");
-  assert.equal(await err(book(at("20:00"), "נועה", "0501234567", 999)), "no_service");
+  assert.equal(await err(book(at("09:00"), "נועה", "0501234567", 999)), "no_service");
 }));
 
 test("⭐ approval: a new booking waits for the owner but already holds its time", async () => {
@@ -118,7 +120,7 @@ test("blocked time (vacation) cannot be booked", async () => {
   await db.query("insert into blocks (start_at, end_at, note) values ($1, $2, 'רופא')", [at("13:00"), at("15:30")]);
   await as("anon", null, async () => {
     assert.equal(await err(book(at("14:00"))), "taken");
-    assert.ok(await book(at("19:15"), "שירה", "054-1112222"));
+    assert.ok(await book(at("09:00"), "שירה", "054-1112222"));
   });
 });
 
@@ -149,7 +151,7 @@ test("a customer cancels with her phone, and the time is free again", () => as("
 
 test("the owner sees everything and can manage it", () => as("authenticated", "owner@example.com", async () => {
   const r = await db.query("select customer_name, phone from bookings where status <> 'cancelled' order by start_at");
-  assert.deepEqual(r.rows.map(x => x.customer_name), ["נועה", "מיכל", "רוני", "שירה", "הדר"]);
+  assert.deepEqual(r.rows.map(x => x.customer_name), ["שירה", "נועה", "מיכל", "רוני", "הדר"]);
   // approve everything that is waiting
   await db.query("update bookings set status = 'booked' where status = 'pending'");
   assert.equal((await db.query("select count(*)::int n from bookings where status = 'pending'")).rows[0].n, 0);
@@ -171,7 +173,9 @@ test("add-ons: public can read, only the owner can change", async () => {
 test("the owner can move a booking, but never onto a taken time", () => as("authenticated", "owner@example.com", async () => {
   const id = (await db.query("select id from bookings where customer_name = 'רוני'")).rows[0].id;
   assert.match(await err(db.query("update bookings set start_at = $2, end_at = $3 where id = $1", [id, at("10:30"), at("11:30")])), /no_double_booking/);
-  await db.query("update bookings set start_at = $2, end_at = $3, note = 'הוזז' where id = $1", [id, at("09:00"), at("10:00")]);
+  const fri = (await import("./logic.js")).addDays(day, 2);
+  const atFri = t => new Date(zonedTime(fri, t)).toISOString();
+  await db.query("update bookings set start_at = $2, end_at = $3, note = 'הוזז' where id = $1", [id, atFri("20:30"), atFri("21:30")]);
   assert.equal((await db.query("select note from bookings where id = $1", [id])).rows[0].note, "הוזז");
 }));
 
@@ -183,5 +187,5 @@ test("a stranger who signs up is NOT an admin", () => as("authenticated", "someo
 
 test("…and the stranger changed nothing", async () => {
   assert.equal((await db.query("select price from services where id = 1")).rows[0].price, 130);
-  assert.equal((await db.query("select count(*)::int n from hours")).rows[0].n, 8);
+  assert.equal((await db.query("select count(*)::int n from hours")).rows[0].n, 6);
 });
